@@ -17,11 +17,11 @@
     "period": "2010-05-25 ~ 2026-12-15"
   },
   "headline_16y_CHAMP": {
-    "CAGR": 52.98268405491695,
-    "MDD": -50.53186793290134,
-    "Sharpe": 1.5077578297978698,
-    "Calmar": 1.048500406224245,
-    "Final_mult": 1141.3086602281348
+    "CAGR": 52.857453755216376,
+    "MDD": -51.19813875263988,
+    "Sharpe": 1.5050609037429126,
+    "Calmar": 1.0324096743163529,
+    "Final_mult": 1125.9367303644106
   },
   "bootstrap_CHAMP": {
     "cagr_p05": 37.165824419890214,
@@ -38,7 +38,7 @@
     "p_cagr_positive": 100.0,
     "p_cagr_above_30": 99.16
   },
-  "trades_count": 5580,
+  "trades_count": 5581,
   "files": {
     "xlsx": "/home/runner/work/bube-v1-trader/bube-v1-trader/backtest/bube_champ_nomargin_16yr/bube_champ_nomargin_16yr.xlsx",
     "equity_csv": "/home/runner/work/bube-v1-trader/bube-v1-trader/backtest/bube_champ_nomargin_16yr/equity_curves.csv",
