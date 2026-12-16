@@ -14,31 +14,31 @@
       "center": 20.0,
       "cap": 1.5
     },
-    "period": "2010-05-25 ~ 2026-12-15"
+    "period": "2010-05-25 ~ 2026-12-16"
   },
   "headline_16y_CHAMP": {
-    "CAGR": 52.857453755216376,
-    "MDD": -51.19813875263988,
-    "Sharpe": 1.5050609037429126,
-    "Calmar": 1.0324096743163529,
-    "Final_mult": 1125.9367303644106
+    "CAGR": 53.130879476893035,
+    "MDD": -51.197559067228404,
+    "Sharpe": 1.510472122936816,
+    "Calmar": 1.0377619645328393,
+    "Final_mult": 1161.1080984929988
   },
   "bootstrap_CHAMP": {
-    "cagr_p05": 37.165824419890214,
-    "cagr_p50": 53.68913665590653,
-    "cagr_p95": 73.70540701325736,
-    "mdd_p05": -49.79688033364971,
-    "mdd_p50": -36.062575241422664,
-    "mdd_p95": -27.179667965600977,
-    "cal_p05": 0.8373478494834553,
-    "cal_p50": 1.4804741904247725,
-    "cal_p95": 2.4559150752026326,
-    "p_mdd_worse_than_30": 85.86,
-    "p_mdd_worse_than_40": 29.98,
+    "cagr_p05": 37.2030438168979,
+    "cagr_p50": 53.67759670358755,
+    "cagr_p95": 73.47062656737523,
+    "mdd_p05": -49.896711631132355,
+    "mdd_p50": -36.09655542934606,
+    "mdd_p95": -27.303759165554297,
+    "cal_p05": 0.8355637857583156,
+    "cal_p50": 1.4781075026997184,
+    "cal_p95": 2.4231630639695174,
+    "p_mdd_worse_than_30": 85.61999999999999,
+    "p_mdd_worse_than_40": 29.26,
     "p_cagr_positive": 100.0,
-    "p_cagr_above_30": 99.16
+    "p_cagr_above_30": 99.22
   },
-  "trades_count": 5581,
+  "trades_count": 5583,
   "files": {
     "xlsx": "/home/runner/work/bube-v1-trader/bube-v1-trader/backtest/bube_champ_nomargin_16yr/bube_champ_nomargin_16yr.xlsx",
     "equity_csv": "/home/runner/work/bube-v1-trader/bube-v1-trader/backtest/bube_champ_nomargin_16yr/equity_curves.csv",
