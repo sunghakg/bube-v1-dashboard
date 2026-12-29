@@ -22,6 +22,8 @@ import pandas as pd
 import numpy as np
 import streamlit as st
 
+import tq1_view
+
 ROOT = Path(__file__).parent / "data"
 CHAMP = ROOT / "champ_nomargin"
 V2DIR = ROOT / "v2_final"
@@ -213,6 +215,9 @@ def _section(icon, title, desc="", accent="#34A5C5"):
         unsafe_allow_html=True)
 
 
+_tq1 = tq1_view.load()   # 라이브가 Tq1-B50이면 현황, V1이면 None
+_ops_txt = "라이브: Tq1-B50(TQQQ) · 페이퍼: V1" if _tq1 else "라이브/페이퍼 운영 중"
+
 # 슬림 헤더 — 제목 + 16년 핵심지표 칩 스트립 (한 줄, 반응형 wrap)
 st.markdown(f"""
 <div style="background:linear-gradient(135deg,#2E3440 0%,#3B4252 55%,#434C5E 100%);border-left:5px solid #34A5C5;padding:14px 20px;border-radius:12px;color:#ECEFF4;margin-bottom:14px">
@@ -220,7 +225,7 @@ st.markdown(f"""
     <div style="min-width:250px;flex:1 1 300px">
       <div style="font-size:1.32em;font-weight:800">🏆 BUBE V1 — 반도체 3배 ETF(SOXL) 동적 비중 전략</div>
       <div style="opacity:0.88;font-size:0.87em;margin-top:3px;color:#D8DEE9">
-        레짐 감지(BULL/BEAR) → 엔진 전환 → <b style="color:#8FBCBB">VIX 기반 비중 자동 조절</b> · Margin 미사용 · 백테 16년 + 라이브/페이퍼 운영 중
+        레짐 감지(BULL/BEAR) → 엔진 전환 → <b style="color:#8FBCBB">VIX 기반 비중 자동 조절</b> · Margin 미사용 · 백테 16년 · {_ops_txt}
       </div>
       <div style="opacity:0.58;font-size:0.76em;margin-top:4px;color:#D8DEE9">📅 {_upd_txt} · 오래된 데이터면 Ctrl+Shift+R</div>
     </div>
@@ -776,13 +781,92 @@ elif page == "🧪 성과 검증":
 elif page == "💰 실시간 현황":
     _lc1, _lc2 = st.columns([3, 1])
     with _lc1:
-        _section("💰", "실시간 현황 — 백테 · 페이퍼 · 라이브(실거래)",
-                 "운영 스펙: k = 0.60 × clip(20/VIX, 0.5, 2.0) · alloc ≤ 1.0 (margin X) · "
+        _section("💰", "실시간 현황 — 라이브(실거래) · 페이퍼",
+                 "라이브는 Tq1-B50(TQQQ), 페이퍼는 V1(SOXL)입니다" if _tq1 else
+                 "V1 스펙: k = 0.60 × clip(20/VIX, 0.5, 2.0) · alloc ≤ 1.0 (margin X) · "
                  "비대칭 갭필터 · 엔진 로테이션 — 상세는 📊 백테스트 페이지")
     with _lc2:
         if st.button("🔄 지금 새로고침", key="refresh_live_top", use_container_width=True):
             st.cache_data.clear()
             st.rerun()
+
+    # ══ 🔴 LIVE 실거래 계좌 (EOD 원장 기준 · API 키 불필요) ═══════════════
+    _live_p = Path(__file__).parent / "data" / "live" / "eod_equity_ledger_live.csv"
+
+    @st.cache_data(ttl=300)
+    def _load_live_ledger(_mtime):
+        if not _live_p.exists():
+            return None
+        try:
+            df = pd.read_csv(_live_p, parse_dates=["date"]).dropna(subset=["equity"])
+            return df if len(df) else None
+        except Exception:
+            return None
+
+    _live_led = _load_live_ledger(_live_p.stat().st_mtime if _live_p.exists() else 0)
+    LIVE_SEED = 5000.0
+
+    if _tq1:
+        tq1_view.render(_tq1, _live_led, LIVE_SEED, _section)
+    else:
+        st.markdown(
+            "<div style='background:linear-gradient(135deg,#3B2836,#4C2A34);border-left:6px solid #BF616A;"
+            "padding:6px 16px;border-radius:10px;margin:4px 0 10px'>"
+            "<span style='font-size:1.25em;font-weight:800;color:#ECEFF4'>🔴 LIVE 실거래 계좌</span>"
+            "<span style='color:#D8DEE9;opacity:0.85'> &nbsp;— 실제 돈으로 운영 중인 계좌 (가장 중요)</span></div>",
+            unsafe_allow_html=True)
+
+        if _live_led is None:
+            st.warning("라이브 EOD 원장(`data/live/eod_equity_ledger_live.csv`)이 아직 없습니다. "
+                       "라이브 봇 eod_sync가 실행되면 매일 자동 갱신됩니다 (API 키 없이 표시).")
+        else:
+            _lrow = _live_led.iloc[-1]
+            _leq = float(_lrow["equity"]); _lcash = float(_lrow["cash"])
+            _lnpos = int(_lrow["n_pos"]) if "n_pos" in _live_led.columns else 0
+            _ldate = pd.to_datetime(_lrow["date"]).date()
+            _lret = (_leq / LIVE_SEED - 1) * 100
+            _lchg = (_leq - float(_live_led.iloc[-2]["equity"])) if len(_live_led) >= 2 else None
+            _lh1, _lh2, _lh3, _lh4 = st.columns(4)
+            _lh1.metric("총 자산 (Equity)", f"${_leq:,.2f}",
+                        f"{_lchg:+,.2f} 전일대비" if _lchg is not None else None,
+                        help="라이브 EOD 원장의 최신 총 자산.")
+            _lh2.metric("현금", f"${_lcash:,.2f}")
+            _lh3.metric("보유 종목 수", f"{_lnpos}개")
+            _lh4.metric("시드 대비", f"{_lret:+.2f}%", f"$5,000 → ${_leq:,.0f}")
+            st.caption(f"🔴 실거래 · **EOD 원장 기준** · 최신 {_ldate} · API 키 없이 표시 · 시드 $5,000 · "
+                       f"매 거래일 16:00 ET 라이브 봇 eod_sync가 갱신")
+            if len(_live_led) >= 2:
+                import altair as _altl
+                st.altair_chart(
+                    _altl.Chart(_live_led[["date", "equity"]]).mark_line(
+                        point=True, strokeWidth=2.5, color="#BF616A").encode(
+                        x=_altl.X("date:T", title="날짜"),
+                        y=_altl.Y("equity:Q", title="LIVE Equity ($)",
+                                  scale=_altl.Scale(zero=False), axis=_altl.Axis(format="$,.0f")),
+                        tooltip=[_altl.Tooltip("date:T", title="날짜", format="%Y-%m-%d"),
+                                 _altl.Tooltip("equity:Q", title="Equity", format="$,.2f")],
+                    ).properties(height=240),
+                    use_container_width=True)
+                with st.expander("📋 일별 EOD 손익 내역"):
+                    _eldf = _live_led.sort_values("date").reset_index(drop=True).copy()
+                    _eldf["d_pnl"] = _eldf["equity"].diff()
+                    _eldf["d_ret"] = _eldf["equity"].pct_change() * 100
+                    _esh = _eldf.iloc[::-1][["date", "equity", "cash", "n_pos", "d_pnl", "d_ret"]].copy()
+                    _esh["date"] = _esh["date"].dt.strftime("%Y-%m-%d")
+                    _esh = _esh.rename(columns={"date": "날짜", "equity": "총자산", "cash": "현금",
+                                                "n_pos": "보유수", "d_pnl": "일손익($)", "d_ret": "일수익(%)"})
+                    _esh["총자산"] = _esh["총자산"].map(lambda x: f"${x:,.2f}")
+                    _esh["현금"] = _esh["현금"].map(lambda x: f"${x:,.2f}")
+                    _esh["일손익($)"] = _esh["일손익($)"].map(lambda x: f"${x:+,.2f}" if pd.notna(x) else "—")
+                    _esh["일수익(%)"] = _esh["일수익(%)"].map(lambda x: f"{x:+.2f}%" if pd.notna(x) else "—")
+                    st.dataframe(_esh, use_container_width=True, hide_index=True)
+            else:
+                st.info("라이브 EOD 기록이 1일치입니다 — 며칠 쌓이면 equity 곡선이 표시됩니다.")
+    st.markdown("---")
+
+    if _tq1:
+        _section("🟢", "페이퍼 계좌 — V1 (SOXL·SOXS)",
+                 "연습 계좌에서 계속 돌리는 V1입니다. 아래 레짐·엔진·비중 신호는 라이브 계좌와 관계없습니다", accent="#A3BE8C")
 
     # ── 오늘 한눈에 — 레짐·엔진·VIX·비중 상태 스트립 (캐논 감지기) ──
     @st.cache_data(ttl=1800)  # 30분 캐시 (regime은 하루 단위로 변함)
@@ -948,77 +1032,6 @@ elif page == "💰 실시간 현황":
                 v4.metric("최대 투자 비중", f"{rstate['alloc_max']*100:.0f}%",
                           "Margin 미사용 (100% 상한)",
                           help="k_today × 전략 비중. Margin 사용 안 하므로 100% 초과 불가.")
-
-    # ══ 🔴 LIVE 실거래 계좌 (EOD 원장 기준 · API 키 불필요) ═══════════════
-    _live_p = Path(__file__).parent / "data" / "live" / "eod_equity_ledger_live.csv"
-
-    @st.cache_data(ttl=300)
-    def _load_live_ledger(_mtime):
-        if not _live_p.exists():
-            return None
-        try:
-            df = pd.read_csv(_live_p, parse_dates=["date"]).dropna(subset=["equity"])
-            return df if len(df) else None
-        except Exception:
-            return None
-
-    _live_led = _load_live_ledger(_live_p.stat().st_mtime if _live_p.exists() else 0)
-    LIVE_SEED = 5000.0
-
-    st.markdown(
-        "<div style='background:linear-gradient(135deg,#3B2836,#4C2A34);border-left:6px solid #BF616A;"
-        "padding:6px 16px;border-radius:10px;margin:4px 0 10px'>"
-        "<span style='font-size:1.25em;font-weight:800;color:#ECEFF4'>🔴 LIVE 실거래 계좌</span>"
-        "<span style='color:#D8DEE9;opacity:0.85'> &nbsp;— 실제 돈으로 운영 중인 계좌 (가장 중요)</span></div>",
-        unsafe_allow_html=True)
-
-    if _live_led is None:
-        st.warning("라이브 EOD 원장(`data/live/eod_equity_ledger_live.csv`)이 아직 없습니다. "
-                   "라이브 봇 eod_sync가 실행되면 매일 자동 갱신됩니다 (API 키 없이 표시).")
-    else:
-        _lrow = _live_led.iloc[-1]
-        _leq = float(_lrow["equity"]); _lcash = float(_lrow["cash"])
-        _lnpos = int(_lrow["n_pos"]) if "n_pos" in _live_led.columns else 0
-        _ldate = pd.to_datetime(_lrow["date"]).date()
-        _lret = (_leq / LIVE_SEED - 1) * 100
-        _lchg = (_leq - float(_live_led.iloc[-2]["equity"])) if len(_live_led) >= 2 else None
-        _lh1, _lh2, _lh3, _lh4 = st.columns(4)
-        _lh1.metric("총 자산 (Equity)", f"${_leq:,.2f}",
-                    f"{_lchg:+,.2f} 전일대비" if _lchg is not None else None,
-                    help="라이브 EOD 원장의 최신 총 자산.")
-        _lh2.metric("현금", f"${_lcash:,.2f}")
-        _lh3.metric("보유 종목 수", f"{_lnpos}개")
-        _lh4.metric("시드 대비", f"{_lret:+.2f}%", f"$5,000 → ${_leq:,.0f}")
-        st.caption(f"🔴 실거래 · **EOD 원장 기준** · 최신 {_ldate} · API 키 없이 표시 · 시드 $5,000 · "
-                   f"매 거래일 16:00 ET 라이브 봇 eod_sync가 갱신")
-        if len(_live_led) >= 2:
-            import altair as _altl
-            st.altair_chart(
-                _altl.Chart(_live_led[["date", "equity"]]).mark_line(
-                    point=True, strokeWidth=2.5, color="#BF616A").encode(
-                    x=_altl.X("date:T", title="날짜"),
-                    y=_altl.Y("equity:Q", title="LIVE Equity ($)",
-                              scale=_altl.Scale(zero=False), axis=_altl.Axis(format="$,.0f")),
-                    tooltip=[_altl.Tooltip("date:T", title="날짜", format="%Y-%m-%d"),
-                             _altl.Tooltip("equity:Q", title="Equity", format="$,.2f")],
-                ).properties(height=240),
-                use_container_width=True)
-            with st.expander("📋 일별 EOD 손익 내역"):
-                _eldf = _live_led.sort_values("date").reset_index(drop=True).copy()
-                _eldf["d_pnl"] = _eldf["equity"].diff()
-                _eldf["d_ret"] = _eldf["equity"].pct_change() * 100
-                _esh = _eldf.iloc[::-1][["date", "equity", "cash", "n_pos", "d_pnl", "d_ret"]].copy()
-                _esh["date"] = _esh["date"].dt.strftime("%Y-%m-%d")
-                _esh = _esh.rename(columns={"date": "날짜", "equity": "총자산", "cash": "현금",
-                                            "n_pos": "보유수", "d_pnl": "일손익($)", "d_ret": "일수익(%)"})
-                _esh["총자산"] = _esh["총자산"].map(lambda x: f"${x:,.2f}")
-                _esh["현금"] = _esh["현금"].map(lambda x: f"${x:,.2f}")
-                _esh["일손익($)"] = _esh["일손익($)"].map(lambda x: f"${x:+,.2f}" if pd.notna(x) else "—")
-                _esh["일수익(%)"] = _esh["일수익(%)"].map(lambda x: f"{x:+.2f}%" if pd.notna(x) else "—")
-                st.dataframe(_esh, use_container_width=True, hide_index=True)
-        else:
-            st.info("라이브 EOD 기록이 1일치입니다 — 며칠 쌓이면 equity 곡선이 표시됩니다.")
-    st.markdown("---")
 
     # ── Section C: Alpaca account live (paper / live 파라미터화) ──
     @st.cache_data(ttl=300)  # 5분 캐시 (Alpaca 호출 줄임)

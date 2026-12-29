@@ -1,0 +1,42 @@
+{
+ "method": "Tq1-B50",
+ "ticker": "TQQQ",
+ "start": "2026-12-29",
+ "started": false,
+ "asof": "2026-12-28",
+ "order_date": "2026-12-29",
+ "close": 54.01,
+ "mode": "D",
+ "ma200": 65.27,
+ "gap_pct": -17.25,
+ "slope": 0.0279,
+ "crowd_pct": 99.4,
+ "crowd_on": false,
+ "trimmed": false,
+ "slots": 5,
+ "hold_days": 8,
+ "tiers": [],
+ "signals": [],
+ "rule_weight": 0.0,
+ "live_weight": 0.0,
+ "equity": 2332.81,
+ "cash": 2332.81,
+ "shares": 0,
+ "live_since": null,
+ "rule_since": null,
+ "live_mdd": null,
+ "series": [],
+ "next_stage": "종가",
+ "next_orders": [
+  {
+   "side": "BUY",
+   "type": "LOC",
+   "price": 53.03,
+   "qty": 2,
+   "why": "방어 1번 칸: 현금 $2,333 × 6/100 = $139"
+  }
+ ],
+ "next_notes": [],
+ "notes": [],
+ "updated_at": "2026-12-29 05:45 UTC"
+}
