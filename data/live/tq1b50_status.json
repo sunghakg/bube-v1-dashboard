@@ -3,14 +3,14 @@
  "ticker": "TQQQ",
  "start": "2026-12-29",
  "started": true,
- "asof": "2026-12-30",
- "order_date": "2026-12-31",
- "close": 51.82,
+ "asof": "2026-12-31",
+ "order_date": "2027-01-04",
+ "close": 50.05,
  "mode": "D",
- "ma200": 65.33,
- "gap_pct": -20.68,
- "slope": 0.0304,
- "crowd_pct": 99.5,
+ "ma200": 65.34,
+ "gap_pct": -23.4,
+ "slope": 0.0279,
+ "crowd_pct": 99.4,
  "crowd_on": false,
  "trimmed": false,
  "slots": 5,
@@ -20,26 +20,33 @@
    "slot": 1,
    "date": "2026-12-29",
    "price": 53.01,
-   "held": 1,
-   "pnl_pct": -2.24
+   "held": 2,
+   "pnl_pct": -5.58
   },
   {
    "slot": 2,
    "date": "2026-12-30",
    "price": 51.82,
+   "held": 1,
+   "pnl_pct": -3.42
+  },
+  {
+   "slot": 3,
+   "date": "2026-12-31",
+   "price": 50.05,
    "held": 0,
    "pnl_pct": 0.0
   }
  ],
  "signals": [],
- "rule_weight": 18.8,
- "live_weight": 15.8,
- "equity": 2292.19,
- "cash": 1929.73,
- "shares": 7,
- "live_since": -0.118,
- "rule_since": -0.135,
- "live_mdd": -0.12,
+ "rule_weight": 38.0,
+ "live_weight": 35.1,
+ "equity": 2281.51,
+ "cash": 1479.27,
+ "shares": 16,
+ "live_since": -0.583,
+ "rule_since": -0.775,
+ "live_mdd": -0.58,
  "series": [
   {
    "date": "2026-12-29",
@@ -50,6 +57,11 @@
    "date": "2026-12-30",
    "live": -0.118,
    "rule": -0.135
+  },
+  {
+   "date": "2026-12-31",
+   "live": -0.583,
+   "rule": -0.775
   }
  ],
  "next_stage": "종가",
@@ -57,19 +69,19 @@
   {
    "side": "SELL",
    "type": "LOC",
-   "price": 53.93,
-   "qty": 7,
-   "why": "방어 전량 매도: 3일 평균 +1.9% 이상이면 (보유 2일,1일)"
+   "price": 52.41,
+   "qty": 16,
+   "why": "방어 전량 매도: 3일 평균 +1.9% 이상이면 (보유 3일,2일,1일)"
   },
   {
    "side": "BUY",
    "type": "LOC",
-   "price": 51.24,
-   "qty": 9,
-   "why": "방어 3번 칸: 현금 $1,930 × 20/81 = $476"
+   "price": 49.79,
+   "qty": 13,
+   "why": "방어 4번 칸: 현금 $1,479 × 27/61 = $654"
   }
  ],
  "next_notes": [],
  "notes": [],
- "updated_at": "2026-12-30 22:15 UTC"
+ "updated_at": "2026-12-31 22:16 UTC"
 }
